@@ -1,3 +1,5 @@
+#change BASE_NAME
+
 [Defines]
   INF_VERSION                    = 0x00010005
   BASE_NAME                      = UefiEdk2Template
@@ -21,21 +23,6 @@
   BaseMemoryLib
 
 [Protocols]
-
-
-[BuildOptions]
-GCC:*_*_X64_CC_FLAGS = -std=c23 -I$(MODULE_DIR)/include/
-GCC:*_*_X64_CC_FLAGS = -fstrict-flex-arrays=3
-GCC:*_*_X64_CC_FLAGS = -std=c23 -I$(MODULE_DIR)/include/ -ftrivial-auto-var-init=zero -fzero-init-padding-bits=all
-GCC:*_*_X64_CC_FLAGS = -funsigned-char -fno-delete-null-pointer-checks -fno-finite-loops -fno-strict-aliasing
-
-#warnings
-GCC:*_*_X64_CC_FLAGS = -Wall -Wextra -Wpedantic -Wshadow -Wno-unused-parameter -Wpointer-arith -Wframe-larger-than=4096 -Wformat=2 -Wnull-dereference -Wswitch-enum -Wswitch-default -Wtrivial-auto-var-init -Wuseless-cast -Wstrict-flex-arrays -Wattribute-alias=2 -Wduplicated-branches -Wduplicated-cond -Wtrampolines -Wundef -Wcast-qual -Wwrite-strings -Wconversion -Wsign-conversion -Wflex-array-member-not-at-end -Wlogical-op -Wdeprecated-non-prototype -Wnested-externs -Winvalid-pch -Wvla-larger-than=1024
-GCC:*_*_X64_CC_FLAGS = -Wno-error
-
-#TODO: integrate analyzer into cicd pipeline
-GCC:ANALYZER_*_X64_CC_FLAGS = -O0 -fanalyzer -flto -g
-GCC:ASM_*_X64_CC_FLAGS = --save-temps -O0 -g -fverbose-asm -masm=intel -fno-asynchronous-unwind-tables
 
 [Depex]
   TRUE
