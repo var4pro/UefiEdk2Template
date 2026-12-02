@@ -41,9 +41,6 @@ warn-if-many = $(if $(word 2,$(1)),$(warning [WARN] Multiple $(3) files in $(2):
 # $(call goal-in,<goals>)                      non-empty if one of the goals was requested
 goal-in = $(filter $(1),$(CURRENT_GOALS_V))
 
-# $(call distinct,<a>,<b>)                     error if two platforms share an OUTPUT_DIRECTORY
-distinct = $(if $(and $(strip $(1)),$(filter $(1),$(2))),$(error [ERROR] OUTPUT_DIRECTORY '$(1)' is used by two platforms: it must be unique per platform))
-
 # $(call check-project,<dir>,<inf list>,<dsc list>,<BASE_NAME>,<PLATFORM_NAME>,<OUTPUT_DIRECTORY>)
 # One check for the root, tests/unit and tests/fuzz. Order: files first, then values read from them.
 check-project = \
@@ -54,3 +51,38 @@ check-project = \
     $(call need,$(6),OUTPUT_DIRECTORY not found in $(firstword $(3))) \
     $(call warn-if-many,$(2),$(1),.inf) \
     $(call warn-if-many,$(3),$(1),.dsc)
+
+# $(eval $(call gen-platform-vars,<PREFIX>,<dir>,<default-target>,<bin-ext>))
+# Defines the standard EDK2 platform variables for a platform in <dir> (empty = project root):
+#   <P>INF_FILES_V - all .inf files in provided dir, <P>DSC_FILES_V - all .dsc files in provided dir, <P>INF_FILE_V - first .inf in INF_FILES_V, <P>DSC_FILE_V - first .dsc in DSC_FILES_V,
+#   <P>BASE_NAME_V - from .dsc, <P>PLATFORM_NAME_V - from .dsc, <P>OUTPUT_DIRECTORY_V - from .dsc, <P>TARGET_V,
+#   <P>DSC_V, <P>MODULE_INF_V, <P>BUILD_OUT_V, <P>MODULE_DIR_V, <P>BIN_V
+# EDK2 output layout:
+#   <OUTPUT_DIRECTORY>/<TARGET>_<TOOLCHAIN>/<ARCH>/                             final binaries (named after BASE_NAME)
+#   <OUTPUT_DIRECTORY>/<TARGET>_<TOOLCHAIN>/<ARCH>/<PKG_DIR>/<inf without .inf> module intermediates (named after the .inf file)
+# Note: OUTPUT_DIRECTORY must be a literal path in the .dsc (no $(...) macros); make can't expand those.
+define gen-platform-vars
+$(strip $(1))INF_FILES_V        := $$(sort $$(wildcard $$(CURDIR)/$(if $(strip $(2)),$(strip $(2))/)*.inf))
+$(strip $(1))DSC_FILES_V        := $$(sort $$(wildcard $$(CURDIR)/$(if $(strip $(2)),$(strip $(2))/)*.dsc))
+$(strip $(1))INF_FILE_V         := $$(firstword $$($(strip $(1))INF_FILES_V))
+$(strip $(1))DSC_FILE_V         := $$(firstword $$($(strip $(1))DSC_FILES_V))
+$(strip $(1))BASE_NAME_V        := $$(call get-define,$$($(strip $(1))INF_FILE_V),BASE_NAME)
+$(strip $(1))PLATFORM_NAME_V    := $$(call get-define,$$($(strip $(1))DSC_FILE_V),PLATFORM_NAME)
+$(strip $(1))OUTPUT_DIRECTORY_V := $$(call get-define,$$($(strip $(1))DSC_FILE_V),OUTPUT_DIRECTORY)
+#pased to edk2-build
+$(strip $(1))TARGET_V           ?= $(strip $(3))
+$(strip $(1))DSC_V              := $$(PKG_DIR_V)/$(if $(strip $(2)),$(strip $(2))/)$$(notdir $$($(strip $(1))DSC_FILE_V))
+$(strip $(1))MODULE_INF_V       := $(if $(strip $(2)),$(strip $(2))/)$$(notdir $$($(strip $(1))INF_FILE_V))
+#output
+$(strip $(1))BUILD_OUT_V         = $$(call abs-out-dir,$$($(strip $(1))OUTPUT_DIRECTORY_V))/$$($(strip $(1))TARGET_V)_$$(TOOLCHAIN_V)/$$(ARCH_V)
+$(strip $(1))MODULE_DIR_V        = $$($(strip $(1))BUILD_OUT_V)/$$(PKG_DIR_V)/$$(basename $$($(strip $(1))MODULE_INF_V))
+$(strip $(1))BIN_V               = $$($(strip $(1))BUILD_OUT_V)/$$($(strip $(1))BASE_NAME_V)$(strip $(4))
+endef
+
+# $(eval $(call gen-src-vars,<PREFIX>,<dir>))
+# getting .c and .h files from provided dir with suffix
+define gen-src-vars
+$(strip $(1))C_FILES_V   := $$(shell find $(if $(strip $(2)),$(strip $(2))/)src -type f -name "*.c" 2>/dev/null)
+$(strip $(1))H_FILES_V   := $$(shell find $(if $(strip $(2)),$(strip $(2))/)include -type f -name "*.h" 2>/dev/null)
+$(strip $(1))SRC_FILES_V := $$($(strip $(1))C_FILES_V) $$($(strip $(1))H_FILES_V)
+endef

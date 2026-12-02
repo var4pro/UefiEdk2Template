@@ -1,10 +1,18 @@
 # ===========================================================================
 # Dev tooling, formatting, linting, aggregate targets & project setup
+# @generate-flags - removes compile_flags.txt at root dir and generate new ones with envsubst
+# @tidy - depends on compile_flags.txt: builds custom plugin and then run clang-tidy on uefi code
+# @format-do - runs clang-format on root,unit and fuzzing .c/.h files, also invokes makefile clang-tidy plugin "format-do"
+# @deep-build - builds root,unit and fuzzing, also invokes makefile clang-tidy plugin "build"
+# @deep-clean invokes unnecessary clean for root,unit and fuzzing,then removes output dir for root,unit and fuzzing, also invokes makefile clang-tidy plugin "clean"
+# @deep-format-check-all: format-do hook-check
+# @hook-check: deep-clean deep-build tidy, also invokes makefile clang-tidy plugin "hook-check"
+# @print-VAR_V - prints var value
+# @init - changes git hooks path, add template as a remote url, invokes changing name on TEMPLATE_NEW_NAME_V 
 # ===========================================================================
 
 .PHONY: generate-flags tidy format-do deep-build deep-clean deep-format-check-all hook-check init
 
-#flags
 generate-flags:
 	@rm -f compile_flags.txt
 	@$(MAKE) compile_flags.txt
@@ -22,9 +30,9 @@ tidy: compile_flags.txt
 	$(MAKE) -C tools/clang-tidy-uefi build
 	clang-tidy --warnings-as-errors='*' --load=tools/clang-tidy-uefi/build/libUefiTidyModule.so $(ROOT_C_FILES_V)
 
-#for normal and unit testing
+#for normal and unit testing and fuzzing
 #format
-FORMAT_FILES_V = $(ROOT_SRC_FILES_V) $(UNIT_TEST_SRC_FILES_V)
+FORMAT_FILES_V = $(ROOT_SRC_FILES_V) $(UNIT_TEST_SRC_FILES_V) $(FUZZ_SRC_FILES_V)
 format-do:
 	@echo "Formatting code with clang-format..."
 	@if [ -n "$(FORMAT_FILES_V)" ]; then \
@@ -35,11 +43,11 @@ format-do:
     fi
 	@$(MAKE) -C tools/clang-tidy-uefi format-do
 
-deep-build: build build-unit-test
+deep-build: build build-unit-test build-fuzz
 	$(MAKE) -C tools/clang-tidy-uefi build
 
-deep-clean: clean clean-unit-test
-	rm -rf $(call abs-out-dir,$(OUTPUT_DIRECTORY_V)) $(call abs-out-dir,$(UT_OUTPUT_DIRECTORY_V))
+deep-clean: clean clean-unit-test clean-fuzz
+	rm -rf $(call abs-out-dir,$(ROOT_OUTPUT_DIRECTORY_V)) $(call abs-out-dir,$(UNIT_TEST_OUTPUT_DIRECTORY_V)) $(call abs-out-dir,$(FUZZ_OUTPUT_DIRECTORY_V))
 	$(MAKE) -C tools/clang-tidy-uefi clean
 
 #Checking everything
