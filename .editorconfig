@@ -8,5 +8,5 @@ charset = utf-8
 trim_trailing_whitespace = true
 
 
-[Makefile]
+[{Makefile,*.mk}]
 indent_style = tab

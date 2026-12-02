@@ -52,5 +52,6 @@ The folder name doesn't matter to the build, so rename it as you like.
 ├── include/                    driver headers (on the include path)
 ├── tests/unit/                 host unit tests: own .inf/.dsc, src/, include/
 ├── tests/fuzz/                 fizzing: own .inf/.dsc, src/, include/
+├── mk/                         Makefile modules (helpers, driver, unit, analyzer, fuzz, dev, checks)
 ├── tools/
 ├── logs/                       stores logs/outputs
