@@ -32,8 +32,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     llvm-22-dev \
     libclang-22-dev \
     ca-certificates \
-    gcc-16 \
-    g++-16 \
+    gcc-15 \
+    g++-15 \
     && rm -rf /var/lib/apt/lists/*
     
 WORKDIR /workspace
@@ -41,10 +41,10 @@ RUN ln -sf /usr/bin/clang-22 /usr/bin/clang \
     && ln -sf /usr/bin/clang++-22 /usr/bin/clang++ \
     && ln -sf /usr/bin/clang-tidy-22 /usr/bin/clang-tidy \
     && ln -sf /usr/bin/clang-format-22 /usr/bin/clang-format \
-    && ln -sf /usr/bin/gcc-16 /usr/bin/gcc \
-    && ln -sf /usr/bin/gcc-16 /usr/bin/cc \
-    && ln -sf /usr/bin/g++-16 /usr/bin/g++ \
-    && ln -sf /usr/bin/g++-16 /usr/bin/c++
+    && ln -sf /usr/bin/gcc-15 /usr/bin/gcc \
+    && ln -sf /usr/bin/gcc-15 /usr/bin/cc \
+    && ln -sf /usr/bin/g++-15 /usr/bin/g++ \
+    && ln -sf /usr/bin/g++-15 /usr/bin/c++
 RUN git clone --depth 1 -b edk2-stable202608 https://github.com/tianocore/edk2.git \
     && cd edk2 \
     && git submodule update --init --recursive --depth 1 \

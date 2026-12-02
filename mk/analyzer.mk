@@ -34,8 +34,8 @@ ANALYZER_PATHS_V  := $(CURDIR)/src/ $(CURDIR)/include/
 ANALYZER_OUT_V     = $(ROOT_MODULE_DIR_V)/OUTPUT
 
 ifneq ($(call goal-in,analyzer),)
-ifeq ($(TARGET_V),NOOPT)
-$(error [ERROR] analyzer needs LTO objects: use TARGET_V=DEBUG or RELEASE)
+ifeq ($(ROOT_TARGET_V),NOOPT)
+$(error [ERROR] analyzer needs LTO objects: use ROOT_TARGET_V=DEBUG or RELEASE)
 endif
 endif
 
