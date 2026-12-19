@@ -1,7 +1,7 @@
 # ===========================================================================
 # GCC -fanalyzer (LTO link over our objects + ANALYZER_LIBS_V)
+# @analyzer - @build AND runs GCC -fanalyzer in an extra LTO link over our objects + ANALYZER_LIBS_V, filtered to our files
 # ===========================================================================
-# @analyzer: GCC -fanalyzer in an extra LTO link over OUR objects + a few EDK2 libs, filtered to our files
 # Why not -fanalyzer in the .dsc: with -flto GCC analyzes at link time, and edk2 links the whole
 # module (BasePrintLib, UefiLib, ...). Every function in there is an analysis root and one DEBUG()
 # dives into BasePrintLib's format loop: the global budget runs out ("analysis bailed out early",
@@ -23,7 +23,7 @@
 # ANALYZER_LEAKS_V=1: also report leaks (-Wanalyzer-malloc-leak). Off by default: GCC reports a
 # false leak whenever only a field's address leaves the function, which is how EDK2 hands out
 # ownership: InsertTailList (&List, &Node->Link), InstallProtocolInterface (..., &Private->Protocol).
-# Full log:  analyzer_full.log   Filtered: analyzer_report.txt
+# Full log(default): logs/analyzer_full.log   Filtered: logs/analyzer_report.log
 ANALYZER_LIBS_V   ?=
 ANALYZER_LEAKS_V  ?= 0
 ANALYZER_FLAGS_V  ?=
@@ -35,7 +35,7 @@ ANALYZER_OUT_V     = $(ROOT_MODULE_DIR_V)/OUTPUT
 
 .PHONY: analyzer
 
-#TODO: get real flags for analyzer
+# TODO: get real flags for analyzer
 analyzer: check-analyzer build
 	@mkdir -p "$(dir $(ANALYZER_LOG_V))"
 	@libs=""; for l in $(ANALYZER_LIBS_V); do \

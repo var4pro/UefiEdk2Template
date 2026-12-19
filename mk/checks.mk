@@ -1,7 +1,7 @@
 # ===========================================================================
-# PREREQUISITE CHECKS (selective: dangerous vars, cryptic errors, fail-fast)
-# You doesn't need it if you aren't a dev of template
+# Prerequisite checks (internal: only needed when developing the template)
 # ===========================================================================
+# Selective checks only: dangerous vars, cryptic errors, and fail-fast before slow builds.
 # Put check-* first in a target's prerequisite list; with .NOTPARALLEL this
 # fails fast before expensive prerequisites (like build or build-fuzz) run.
 

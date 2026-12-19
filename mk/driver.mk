@@ -1,9 +1,9 @@
 # ===========================================================================
 # Main UEFI driver: config, paths, build, QEMU run, clean
-# @all/build - builds UEFI app/driver trough edk2
-# @copy - @build AND copy output .efi to DISK_DIR_V with BOOT_NAME_V name
-# @run - runs qemu
-# @clean - cleans UEFI app/driver folder, not whole pkg and .efi/.debug files
+# @all / @build - builds UEFI app/driver through edk2
+# @copy - @build AND copies output .efi to DISK_DIR_V as BOOT_NAME_V
+# @run - @copy AND runs QEMU
+# @clean - cleans module dir and .efi/.debug files (keeps the rest of the pkg)
 # ===========================================================================
 
 PKG_DIR_V := $(notdir $(CURDIR))
@@ -37,7 +37,7 @@ UART_LOG_V := $(CURDIR)/logs/uart.log
 .PHONY: all build copy run clean
 
 all: build
-#build
+# build
 build: check-workspace check-root-project
 	@$(call edk2-build,$(ROOT_DSC_V),$(ROOT_TARGET_V),$(ROOT_MODULE_INF_V))
 
@@ -57,6 +57,6 @@ run: check-run copy
         -net none \
 		-serial file:$(UART_LOG_V)
 
-#clean
+# clean
 clean: check-workspace check-root-project
 	rm -rf $(ROOT_MODULE_DIR_V) $(ROOT_BIN_V) $(ROOT_BUILD_OUT_V)/$(ROOT_BASE_NAME_V).debug

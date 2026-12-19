@@ -1,6 +1,5 @@
 # ===========================================================================
-# Helpers
-# You doesn't need it if you aren't a dev of template
+# Helpers (internal: only needed when developing the template)
 # ===========================================================================
 
 # $(call get-define,<file>,<KEY>) -> value of the first "KEY = value" line.
@@ -53,7 +52,7 @@ check-project = \
 # $(eval $(call gen-platform-vars,<PREFIX>,<dir>,<default-target>,<bin-ext>))
 # Defines the standard EDK2 platform variables for a platform in <dir> (empty = project root):
 #   <P>INF_FILES_V - all .inf files in provided dir, <P>DSC_FILES_V - all .dsc files in provided dir, <P>INF_FILE_V - first .inf in INF_FILES_V, <P>DSC_FILE_V - first .dsc in DSC_FILES_V,
-#   <P>BASE_NAME_V - from .dsc, <P>PLATFORM_NAME_V - from .dsc, <P>OUTPUT_DIRECTORY_V - from .dsc, <P>TARGET_V,
+#   <P>BASE_NAME_V - from .inf, <P>PLATFORM_NAME_V - from .dsc, <P>OUTPUT_DIRECTORY_V - from .dsc, <P>TARGET_V,
 #   <P>DSC_V, <P>MODULE_INF_V, <P>BUILD_OUT_V, <P>MODULE_DIR_V, <P>BIN_V
 # EDK2 output layout:
 #   <OUTPUT_DIRECTORY>/<TARGET>_<TOOLCHAIN>/<ARCH>/                             final binaries (named after BASE_NAME)
@@ -67,18 +66,18 @@ $(strip $(1))DSC_FILE_V         := $$(firstword $$($(strip $(1))DSC_FILES_V))
 $(strip $(1))BASE_NAME_V        := $$(call get-define,$$($(strip $(1))INF_FILE_V),BASE_NAME)
 $(strip $(1))PLATFORM_NAME_V    := $$(call get-define,$$($(strip $(1))DSC_FILE_V),PLATFORM_NAME)
 $(strip $(1))OUTPUT_DIRECTORY_V := $$(call get-define,$$($(strip $(1))DSC_FILE_V),OUTPUT_DIRECTORY)
-#pased to edk2-build
+# passed to edk2-build
 $(strip $(1))TARGET_V           ?= $(strip $(3))
 $(strip $(1))DSC_V              := $$(PKG_DIR_V)/$(if $(strip $(2)),$(strip $(2))/)$$(notdir $$($(strip $(1))DSC_FILE_V))
 $(strip $(1))MODULE_INF_V       := $(if $(strip $(2)),$(strip $(2))/)$$(notdir $$($(strip $(1))INF_FILE_V))
-#output
+# output
 $(strip $(1))BUILD_OUT_V         = $$(call abs-out-dir,$$($(strip $(1))OUTPUT_DIRECTORY_V))/$$($(strip $(1))TARGET_V)_$$(TOOLCHAIN_V)/$$(ARCH_V)
 $(strip $(1))MODULE_DIR_V        = $$($(strip $(1))BUILD_OUT_V)/$$(PKG_DIR_V)/$$(basename $$($(strip $(1))MODULE_INF_V))
 $(strip $(1))BIN_V               = $$($(strip $(1))BUILD_OUT_V)/$$($(strip $(1))BASE_NAME_V)$(strip $(4))
 endef
 
 # $(eval $(call gen-src-vars,<PREFIX>,<dir>))
-# getting .c and .h files from provided dir with suffix
+# Collects .c and .h files from <dir> into <PREFIX>C_FILES_V, <PREFIX>H_FILES_V, <PREFIX>SRC_FILES_V
 define gen-src-vars
 $(strip $(1))C_FILES_V   := $$(shell find $(if $(strip $(2)),$(strip $(2))/)src -type f -name "*.c" 2>/dev/null)
 $(strip $(1))H_FILES_V   := $$(shell find $(if $(strip $(2)),$(strip $(2))/)include -type f -name "*.h" 2>/dev/null)

@@ -1,16 +1,17 @@
 # ===========================================================================
-# FUZZING: AFL++ (afl-gcc-fast) host-based, same build model as the unit tests
-# @build-fuzz - adds fuzz vars to EXTRA_FLAGS_V for edk2, set export AFL_QUIET=1, and builds UEFI app/driver trough edk2
-# @copy-fuzz - @build-fuzz and then copy output executable to root project
-# @run-fuzz - @copy-fuzz AND creates folder for output files and run exec
-# @clean-fuzz - cleans fuzz folder, not whole pkg and binary in build and root folders
+# Fuzzing: AFL++ (afl-gcc-fast) host-based, same build model as the unit tests
+# @build-fuzz - appends FUZZ_DEFINES_V to EXTRA_FLAGS_V, sets AFL_QUIET=1, and builds host-based fuzz binary through edk2
+# @copy-fuzz - @build-fuzz AND copies output binary to project root
+# @run-fuzz - @copy-fuzz AND runs afl-fuzz into FUZZ_OUT_V
+# @repro-fuzz - @copy-fuzz AND feeds FUZZ_INPUT_V into the fuzz binary with ASan/UBSan
+# @clean-fuzz - cleans fuzz module dir and binaries in build and project root (keeps the rest of the pkg and logs/fuzz)
 # ===========================================================================
 FUZZ_DIR_V              := tests/fuzz
 $(eval $(call gen-platform-vars,FUZZ_,$(FUZZ_DIR_V),NOOPT))
 $(eval $(call gen-src-vars,FUZZ_,$(FUZZ_DIR_V)))
 
 # FUZZ_TIME_V:  seconds to fuzz (empty = until Ctrl+C)   FUZZ_ARGS_V: extra afl-fuzz args
-# FUZZ_INPUT_V: file for repro-fuzz                      
+# FUZZ_INPUT_V: file for repro-fuzz
 FUZZ_CC_V        ?= afl-gcc-fast
 FUZZ_AFL_FUZZ_V  ?= afl-fuzz
 

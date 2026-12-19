@@ -1,9 +1,9 @@
 # ===========================================================================
-# UNIT HOST-BASED TESTS
-# @build-unit-test - builds host-based unit test trough edk2
-# @copy-unit-test - @build-unit-test AND copy bin file to the root project
-# @run-unit-test - @copy-unit-test AND runs bin
-# @clean-unit-test - cleans host-based unit test folder, not whole pkg and binary in build and root folders
+# Host-based unit tests
+# @build-unit-test - builds host-based unit test through edk2
+# @copy-unit-test - @build-unit-test AND copies output binary to project root
+# @run-unit-test - @copy-unit-test AND runs unit test binary
+# @clean-unit-test - cleans unit test module dir and binaries in build and project root (keeps the rest of the pkg)
 # ===========================================================================
 UNIT_TEST_DIR_V              := tests/unit
 $(eval $(call gen-platform-vars,UNIT_TEST_,$(UNIT_TEST_DIR_V),NOOPT))

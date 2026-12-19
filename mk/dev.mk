@@ -1,14 +1,14 @@
 # ===========================================================================
 # Dev tooling, formatting, linting, aggregate targets & project setup
-# @generate-flags - removes compile_flags.txt at root dir and generate new ones with envsubst
-# @tidy - builds custom plugin and then run clang-tidy on uefi code
-# @format-do - runs clang-format on root,unit and fuzzing .c/.h files, also invokes makefile clang-tidy plugin "format-do"
-# @deep-build - builds root, unit and fuzzing, also invokes makefile clang-tidy plugin "build"
-# @deep-clean invokes unnecessary clean for root,unit and fuzzing,then removes output dir for root,unit and fuzzing, also invokes makefile clang-tidy plugin "clean"
-# @deep-format-check-all: format-do hook-check
-# @hook-check: deep-clean deep-build tidy, also invokes makefile clang-tidy plugin "hook-check"
-# @print-VAR_V - prints var value
-# @init - changes git hooks path, add template as a remote url, invokes changing name on TEMPLATE_NEW_NAME_V 
+# @generate-flags - removes compile_flags.txt at project root and generates a new one with envsubst
+# @tidy - ensures compile_flags.txt, builds custom plugin, and runs clang-tidy on UEFI code
+# @format-do - runs clang-format on root, unit, and fuzz .c/.h files, and invokes plugin format-do
+# @deep-build - @build, @build-unit-test, @build-fuzz, and builds custom clang-tidy plugin
+# @deep-clean - @clean, @clean-unit-test, @clean-fuzz, removes all three output dirs, and cleans custom clang-tidy plugin
+# @deep-format-check-all - @format-do AND @hook-check (manual full check)
+# @hook-check - @deep-clean, @deep-build, @tidy, and invokes plugin hook-check (used by pre-commit hook)
+# @print-VAR_V - prints a variable's value and origin
+# @init - @generate-flags, configures git hooks path, adds template remote, and renames project to TEMPLATE_NEW_NAME_V
 # ===========================================================================
 
 .PHONY: generate-flags tidy format-do deep-build deep-clean deep-format-check-all hook-check init
@@ -21,13 +21,12 @@ compile_flags.txt: compile_flags.txt.in | check-workspace
 	@echo "Generating compile_flags.txt..."
 	@envsubst '$$EDK2_PATH_V' < $< > $@
 
-#tidy
+# tidy
 tidy: compile_flags.txt
 	$(MAKE) -C tools/clang-tidy-uefi build
 	clang-tidy --warnings-as-errors='*' --load=tools/clang-tidy-uefi/build/libUefiTidyModule.so $(ROOT_C_FILES_V)
 
-#for normal and unit testing and fuzzing
-#format
+# format (driver, unit tests, and fuzzing)
 FORMAT_FILES_V = $(ROOT_SRC_FILES_V) $(UNIT_TEST_SRC_FILES_V) $(FUZZ_SRC_FILES_V)
 format-do:
 	@echo "Formatting code with clang-format..."
@@ -46,14 +45,14 @@ deep-clean: clean clean-unit-test clean-fuzz
 	rm -rf $(call abs-out-dir,$(ROOT_OUTPUT_DIRECTORY_V)) $(call abs-out-dir,$(UNIT_TEST_OUTPUT_DIRECTORY_V)) $(call abs-out-dir,$(FUZZ_OUTPUT_DIRECTORY_V))
 	$(MAKE) -C tools/clang-tidy-uefi clean
 
-#Checking everything
-deep-format-check-all: format-do hook-check #manually invoke this
+# Checking everything
+deep-format-check-all: format-do hook-check # manually invoked
 
-#TODO: add analyzer AND fuzzing
-hook-check: deep-clean deep-build tidy #auto invoking
+# TODO: add analyzer AND fuzzing
+hook-check: deep-clean deep-build tidy # auto-invoked by pre-commit hook
 	$(MAKE) -C tools/clang-tidy-uefi hook-check WORKSPACE_DIR_V=$(WORKSPACE_DIR_V)
 
-#tools
+# tools
 print-%:
 	@echo '$* = $($*)  (origin: $(origin $*))'
 
