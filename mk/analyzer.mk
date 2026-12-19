@@ -33,16 +33,11 @@ ANALYZER_REPORT_V := $(CURDIR)/logs/analyzer_report.log
 ANALYZER_PATHS_V  := $(CURDIR)/src/ $(CURDIR)/include/
 ANALYZER_OUT_V     = $(ROOT_MODULE_DIR_V)/OUTPUT
 
-ifneq ($(call goal-in,analyzer),)
-ifeq ($(ROOT_TARGET_V),NOOPT)
-$(error [ERROR] analyzer needs LTO objects: use ROOT_TARGET_V=DEBUG or RELEASE)
-endif
-endif
-
 .PHONY: analyzer
 
 #TODO: get real flags for analyzer
-analyzer: build
+analyzer: check-analyzer build
+	@mkdir -p "$(dir $(ANALYZER_LOG_V))"
 	@libs=""; for l in $(ANALYZER_LIBS_V); do \
         f=$$(grep -m1 "/$$l\.lib$$" "$(ANALYZER_OUT_V)/static_library_files.lst") \
             && libs="$$libs $$f" \

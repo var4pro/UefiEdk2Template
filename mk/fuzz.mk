@@ -20,25 +20,10 @@ FUZZ_AFL_ENV_V   ?= AFL_SKIP_CPUFREQ=1 AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES=1 A
 FUZZ_REPRO_ENV_V ?= ASAN_OPTIONS=detect_leaks=1:symbolize=1 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1
 FUZZ_DEFINES_V    = -D FUZZ_CC=$(FUZZ_CC_V)
 
-FUZZ_GOALS_V := build-fuzz copy-fuzz run-fuzz repro-fuzz clean-fuzz
-
-ifneq ($(call goal-in,$(FUZZ_GOALS_V)),)
-$(call check-project,$(FUZZ_DIR_V),$(FUZZ_INF_FILES_V),$(FUZZ_DSC_FILES_V),$(FUZZ_BASE_NAME_V),$(FUZZ_PLATFORM_NAME_V),$(FUZZ_OUTPUT_DIRECTORY_V))
-endif
-ifneq ($(call goal-in,build-fuzz copy-fuzz run-fuzz repro-fuzz),)
-$(call need-cmd,$(FUZZ_CC_V),install AFL++ or set FUZZ_CC_V)
-endif
-ifneq ($(call goal-in,run-fuzz),)
-$(call need-cmd,$(FUZZ_AFL_FUZZ_V),install AFL++ or set FUZZ_AFL_FUZZ_V)
-endif
-ifneq ($(call goal-in,repro-fuzz),)
-$(call need,$(strip $(FUZZ_INPUT_V)),Set FUZZ_INPUT_V=<file> (for example one from logs/fuzz/default/crashes))
-endif
-
 .PHONY: build-fuzz copy-fuzz run-fuzz repro-fuzz clean-fuzz
 
 build-fuzz: override EXTRA_FLAGS_V += $(FUZZ_DEFINES_V)
-build-fuzz:
+build-fuzz: check-workspace check-fuzz-project check-fuzz-cc
 	@export AFL_QUIET=1 && $(call edk2-build,$(FUZZ_DSC_V),$(FUZZ_TARGET_V),$(FUZZ_MODULE_INF_V))
 
 copy-fuzz: build-fuzz
@@ -47,17 +32,15 @@ copy-fuzz: build-fuzz
     fi
 	cp -f "$(FUZZ_BIN_V)" ./$(FUZZ_BASE_NAME_V)
 
-run-fuzz: copy-fuzz
-	@[ -n "$$(ls -A $(FUZZ_CORPUS_V) 2>/dev/null)" ] || { echo "[ERROR] No seed inputs in $(FUZZ_CORPUS_V)"; exit 1; }
+run-fuzz: check-fuzz-run copy-fuzz
 	@mkdir -p $(FUZZ_OUT_V)
 	$(FUZZ_AFL_ENV_V) $(FUZZ_AFL_FUZZ_V) -i $(FUZZ_CORPUS_V) -o $(FUZZ_OUT_V) \
         $(if $(strip $(FUZZ_TIME_V)),-V $(FUZZ_TIME_V)) $(FUZZ_ARGS_V) -- ./$(FUZZ_BASE_NAME_V)
 
-repro-fuzz: copy-fuzz
-	@[ -f "$(FUZZ_INPUT_V)" ] || { echo "[ERROR] FUZZ_INPUT_V='$(FUZZ_INPUT_V)' not found"; exit 1; }
+repro-fuzz: check-fuzz-repro copy-fuzz
 	$(FUZZ_REPRO_ENV_V) ./$(FUZZ_BASE_NAME_V) < "$(FUZZ_INPUT_V)"
 
 # logs/fuzz (corpus queue + crashes) is kept on purpose, delete it by hand
-clean-fuzz:
+clean-fuzz: check-workspace check-fuzz-project
 	rm -rf $(FUZZ_MODULE_DIR_V) $(FUZZ_BIN_V)
 	rm -f ./$(FUZZ_BASE_NAME_V)

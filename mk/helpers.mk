@@ -26,7 +26,7 @@ edk2-build = cd $(EDK2_PATH_V) && \
 # (zsh/fish pass VAR=~/x to make literally, and make's abspath doesn't expand ~) - USED FROM CLI INVOKE
 expand-path = $(abspath $(patsubst ~/%,$(HOME)/%,$(patsubst ~,$(HOME),$(strip $(1)))))
 
-# Checks run while make reads this file, i.e. before any build starts.
+# Checks run as .PHONY prerequisite recipes before a target's own work starts.
 # No commas inside messages: a comma starts the next argument of $(call).
 
 # $(call need,<value>,<message>)               error if <value> is empty
@@ -37,9 +37,6 @@ need-cmd = $(call need,$(shell command -v $(1) 2>/dev/null),'$(1)' not found: $(
 
 # $(call warn-if-many,<list>,<where>,<kind>)  warning if there is more than one file
 warn-if-many = $(if $(word 2,$(1)),$(warning [WARN] Multiple $(3) files in $(2): using $(notdir $(firstword $(1)))))
-
-# $(call goal-in,<goals>)                      non-empty if one of the goals was requested
-goal-in = $(filter $(1),$(CURRENT_GOALS_V))
 
 # $(call check-project,<dir>,<inf list>,<dsc list>,<BASE_NAME>,<PLATFORM_NAME>,<OUTPUT_DIRECTORY>)
 # One check for the root, tests/unit and tests/fuzz. Order: files first, then values read from them.

@@ -13,15 +13,11 @@
 
 .PHONY: generate-flags tidy format-do deep-build deep-clean deep-format-check-all hook-check init
 
-generate-flags:
+generate-flags: check-workspace
 	@rm -f compile_flags.txt
 	@$(MAKE) compile_flags.txt
 
-compile_flags.txt: compile_flags.txt.in
-	@if [ -z "$(strip $(WORKSPACE_DIR_V))" ]; then \
-        echo "[ERROR] WORKSPACE_DIR_V is not set! Please set it before running."; \
-        exit 1; \
-    fi
+compile_flags.txt: compile_flags.txt.in | check-workspace
 	@echo "Generating compile_flags.txt..."
 	@envsubst '$$EDK2_PATH_V' < $< > $@
 
