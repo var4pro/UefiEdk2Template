@@ -1,9 +1,9 @@
 # ===========================================================================
 # Dev tooling, formatting, linting, aggregate targets & project setup
 # @generate-flags - removes compile_flags.txt at root dir and generate new ones with envsubst
-# @tidy - depends on compile_flags.txt: builds custom plugin and then run clang-tidy on uefi code
+# @tidy - builds custom plugin and then run clang-tidy on uefi code
 # @format-do - runs clang-format on root,unit and fuzzing .c/.h files, also invokes makefile clang-tidy plugin "format-do"
-# @deep-build - builds root,unit and fuzzing, also invokes makefile clang-tidy plugin "build"
+# @deep-build - builds root, unit and fuzzing, also invokes makefile clang-tidy plugin "build"
 # @deep-clean invokes unnecessary clean for root,unit and fuzzing,then removes output dir for root,unit and fuzzing, also invokes makefile clang-tidy plugin "clean"
 # @deep-format-check-all: format-do hook-check
 # @hook-check: deep-clean deep-build tidy, also invokes makefile clang-tidy plugin "hook-check"

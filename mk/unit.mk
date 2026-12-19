@@ -1,8 +1,8 @@
 # ===========================================================================
 # UNIT HOST-BASED TESTS
-# @build-unit-test - builds host-based unit test
-# @copy-unit-test: build-unit-test - copy bin file to the root project
-# @run-unit-test: copy-unit-test - runs bin
+# @build-unit-test - builds host-based unit test trough edk2
+# @copy-unit-test - @build-unit-test AND copy bin file to the root project
+# @run-unit-test - @copy-unit-test AND runs bin
 # @clean-unit-test - cleans host-based unit test folder, not whole pkg and binary in build and root folders
 # ===========================================================================
 UNIT_TEST_DIR_V              := tests/unit

@@ -1,5 +1,6 @@
 # ===========================================================================
 # Helpers
+# You doesn't need it if you aren't a dev of template
 # ===========================================================================
 
 # $(call get-define,<file>,<KEY>) -> value of the first "KEY = value" line.

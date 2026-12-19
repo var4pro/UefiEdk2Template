@@ -1,5 +1,9 @@
 # ===========================================================================
 # FUZZING: AFL++ (afl-gcc-fast) host-based, same build model as the unit tests
+# @build-fuzz - adds fuzz vars to EXTRA_FLAGS_V for edk2, set export AFL_QUIET=1, and builds UEFI app/driver trough edk2
+# @copy-fuzz - @build-fuzz and then copy output executable to root project
+# @run-fuzz - @copy-fuzz AND creates folder for output files and run exec
+# @clean-fuzz - cleans fuzz folder, not whole pkg and binary in build and root folders
 # ===========================================================================
 FUZZ_DIR_V              := tests/fuzz
 $(eval $(call gen-platform-vars,FUZZ_,$(FUZZ_DIR_V),NOOPT))

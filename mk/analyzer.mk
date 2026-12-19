@@ -1,7 +1,7 @@
 # ===========================================================================
 # GCC -fanalyzer (LTO link over our objects + ANALYZER_LIBS_V)
 # ===========================================================================
-# analyzer: GCC -fanalyzer in an extra LTO link over OUR objects + a few EDK2 libs, filtered to our files
+# @analyzer: GCC -fanalyzer in an extra LTO link over OUR objects + a few EDK2 libs, filtered to our files
 # Why not -fanalyzer in the .dsc: with -flto GCC analyzes at link time, and edk2 links the whole
 # module (BasePrintLib, UefiLib, ...). Every function in there is an analysis root and one DEBUG()
 # dives into BasePrintLib's format loop: the global budget runs out ("analysis bailed out early",

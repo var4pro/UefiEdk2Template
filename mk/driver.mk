@@ -1,8 +1,8 @@
 # ===========================================================================
 # Main UEFI driver: config, paths, build, QEMU run, clean
 # @all/build - builds UEFI app/driver trough edk2
-# @copy - requires DISK_DIR_V, copy output .efi to DISK_DIR_V with BOOT_NAME_V name
-# @run - requires DISK_DIR_V, runs qemu
+# @copy - @build AND copy output .efi to DISK_DIR_V with BOOT_NAME_V name
+# @run - runs qemu
 # @clean - cleans UEFI app/driver folder, not whole pkg and .efi/.debug files
 # ===========================================================================
 
@@ -15,9 +15,9 @@ $(eval $(call gen-src-vars,ROOT_,))
 
 override ARCH_V := X64
 BOOT_NAME_V     := App.efi
-BIOS_V          ?= $(firstword $(wildcard /usr/share/edk2/x64/OVMF_CODE.4m.fd /usr/share/OVMF/OVMF_CODE_4M.fd))
 
 # paths
+BIOS_V          ?= $(firstword $(wildcard /usr/share/edk2/x64/OVMF_CODE.4m.fd /usr/share/OVMF/OVMF_CODE_4M.fd))
 WORKSPACE_DIR_V ?=
 DISK_DIR_V      ?=
 
@@ -60,4 +60,3 @@ run: check-run copy
 #clean
 clean: check-workspace check-root-project
 	rm -rf $(ROOT_MODULE_DIR_V) $(ROOT_BIN_V) $(ROOT_BUILD_OUT_V)/$(ROOT_BASE_NAME_V).debug
-	rm -f compile_flags.txt
