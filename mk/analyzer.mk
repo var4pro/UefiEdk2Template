@@ -30,21 +30,40 @@ ANALYZER_FLAGS_V  ?=
 ANALYZER_LEAK_FLAG_V = $(if $(filter 1,$(ANALYZER_LEAKS_V)),,-Wno-analyzer-malloc-leak)
 ANALYZER_LOG_V    := $(CURDIR)/logs/analyzer_full.log
 ANALYZER_REPORT_V := $(CURDIR)/logs/analyzer_report.log
-ANALYZER_PATHS_V  := $(CURDIR)/src/ $(CURDIR)/include/
-ANALYZER_OUT_V     = $(ROOT_MODULE_DIR_V)/OUTPUT
+ANALYZER_PATHS_V    := $(CURDIR)/src/ $(CURDIR)/include/
+ANALYZER_OUT_V       = $(ROOT_MODULE_DIR_V)/OUTPUT
+ANALYZER_MAKEFILE_V  = $(ROOT_MODULE_DIR_V)/GNUmakefile
 
 .PHONY: analyzer
 
-# TODO: get real flags for analyzer
+# Extract real DLINK + CC_FLAGS from EDK2's generated GNUmakefile (written by "build"):
+# - CC_FLAGS carries the real LTO/codegen/hardening flags (-flto, -Os, -mno-red-zone,
+#   -fno-delete-null-pointer-checks, -ftrivial-auto-var-init=zero, -fstrict-flex-arrays=3, ...)
+#   just like EDK2's real LTO link; GCC ignores frontend-only flags (-std, -I, -D, -include).
+# - DLINK_FLAGS / DLINK2_FLAGS are intentionally NOT used: -pie, --gc-sections, GccBase.lds,
+#   --entry/_ModuleEntryPoint, -Map, and --whole-archive break or bloat a partial (-r) link.
+# - Written to a temp GCC @response file so quoted flags like "-DEFIAPI=..." need no eval.
+# - -Wno-error goes after CC_FLAGS (neutralizing tools_def's -Werror so analyzer-filter.sh
+#   always runs), and before ANALYZER_FLAGS_V so the user can still override it.
 analyzer: check-analyzer build
 	@mkdir -p "$(dir $(ANALYZER_LOG_V))"
-	@libs=""; for l in $(ANALYZER_LIBS_V); do \
+	@set -euo pipefail; \
+    dlink=$$(WORKSPACE="$(EDK2_PATH_V)" EDK_TOOLS_PATH="$(EDK2_PATH_V)/BaseTools" MAKEFLAGS= \
+        make -s --no-print-directory -f "$(ANALYZER_MAKEFILE_V)" \
+        --eval='print-dlink:; @$$(info $$(DLINK))' print-dlink); \
+    [ -n "$$dlink" ] || { echo "[ERROR] DLINK not found in $(ANALYZER_MAKEFILE_V)"; exit 1; }; \
+    flags_rsp=$$(mktemp); \
+    trap 'rm -f "$$flags_rsp"' EXIT; \
+    WORKSPACE="$(EDK2_PATH_V)" EDK_TOOLS_PATH="$(EDK2_PATH_V)/BaseTools" MAKEFLAGS= \
+        make -s --no-print-directory -f "$(ANALYZER_MAKEFILE_V)" \
+        --eval='print-cc-flags:; @$$(info $$(CC_FLAGS))' print-cc-flags > "$$flags_rsp"; \
+    [ -s "$$flags_rsp" ] || { echo "[ERROR] CC_FLAGS not found in $(ANALYZER_MAKEFILE_V)"; exit 1; }; \
+    libs=""; for l in $(ANALYZER_LIBS_V); do \
         f=$$(grep -m1 "/$$l\.lib$$" "$(ANALYZER_OUT_V)/static_library_files.lst") \
             && libs="$$libs $$f" \
             || echo "[WARN] $$l.lib isn't linked into this module, skipped"; \
     done; \
-    set -o pipefail; \
-    gcc -flto -Os -nostdlib -r -flinker-output=nolto-rel -o /dev/null \
+    "$$dlink" @"$$flags_rsp" -Wno-error -nostdlib -r -flinker-output=nolto-rel -o /dev/null \
         -fanalyzer -Wanalyzer-too-complex -fdiagnostics-plain-output -fdiagnostics-path-format=separate-events \
         $(ANALYZER_LEAK_FLAG_V) $(ANALYZER_FLAGS_V) @$(ANALYZER_OUT_V)/object_files.lst -Wl,--start-group $$libs -Wl,--end-group \
         2>&1 | tee $(ANALYZER_LOG_V)

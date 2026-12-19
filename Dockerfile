@@ -15,6 +15,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 # gettext-base - for envsubst tool(generating compile_flags.txt)
 # nasm, uuid-dev, python3 - for edk2
 # ca-certificates for git clone
+# afl++ - for host-based fuzzing (afl-gcc-fast, afl-fuzz)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     cmake \
@@ -34,6 +35,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     gcc-15 \
     g++-15 \
+    afl++ \
     && rm -rf /var/lib/apt/lists/*
     
 WORKDIR /workspace
